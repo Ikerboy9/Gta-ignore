@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GTA 1997 - Primera y Tercera Persona 3D</title>
+    <title>GTA 1997 HD - 1ª y 3ª Persona (Móvil)</title>
     <style>
         * {
             box-sizing: border-box;
@@ -15,19 +15,21 @@
         }
         body {
             overflow: hidden;
-            background: #000;
+            background: #0a0a0c;
             font-family: 'Courier New', Courier, monospace;
         }
-        #canvas-container {
+        canvas {
+            display: block;
             width: 100vw;
             height: 100vh;
-            position: relative;
         }
+
+        /* HUD Clásico GTA */
         .hud {
             position: fixed;
-            top: 15px;
-            left: 15px;
-            right: 15px;
+            top: 12px;
+            left: 12px;
+            right: 12px;
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
@@ -35,18 +37,26 @@
             pointer-events: none;
         }
         .stats {
-            background: rgba(0, 0, 0, 0.75);
+            background: rgba(10, 12, 16, 0.85);
             border: 2px solid #ffcc00;
-            padding: 8px 14px;
+            border-radius: 6px;
+            padding: 8px 12px;
             color: #ffcc00;
             font-weight: bold;
-            font-size: 1rem;
+            font-size: 0.95rem;
             text-shadow: 2px 2px 0 #000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.6);
         }
         .estrellas {
-            color: #ff3333;
-            font-size: 1.2rem;
-            letter-spacing: 3px;
+            color: #ff3b3b;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            margin-top: 2px;
+        }
+        .oleada {
+            color: #00ffcc;
+            font-size: 0.8rem;
+            margin-top: 2px;
         }
         .botones-superiores {
             display: flex;
@@ -54,44 +64,45 @@
             pointer-events: auto;
         }
         .btn-hud {
-            background: #ffcc00;
+            background: linear-gradient(180deg, #ffe066, #ffcc00);
             color: #000;
             border: 2px solid #000;
             padding: 8px 12px;
             font-weight: bold;
             font-family: inherit;
+            font-size: 0.85rem;
+            border-radius: 6px;
             cursor: pointer;
-            border-radius: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
         }
-        .btn-hud:active {
-            transform: scale(0.95);
-        }
-        #mira {
+        .btn-hud:active { transform: scale(0.95); }
+
+        /* Notificación de Oleada / Reaparición */
+        #banner-oleada {
             position: fixed;
-            top: 50%;
+            top: 25%;
             left: 50%;
-            width: 16px;
-            height: 16px;
             transform: translate(-50%, -50%);
-            border: 2px solid rgba(255, 255, 255, 0.8);
-            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.85);
+            border: 2px solid #00ffcc;
+            color: #00ffcc;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            z-index: 20;
+            display: none;
             pointer-events: none;
-            z-index: 8;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.4);
         }
-        #mira::after {
-            content: '';
-            position: absolute;
-            top: 50%; left: 50%;
-            width: 4px; height: 4px;
-            background: #ff0000;
-            transform: translate(-50%, -50%);
-            border-radius: 50%;
-        }
+
+        /* Controles Móvil */
         .controles-movil {
             position: fixed;
-            bottom: 20px;
-            left: 20px;
-            right: 20px;
+            bottom: 18px;
+            left: 18px;
+            right: 18px;
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
@@ -100,63 +111,62 @@
         }
         .dpad {
             display: grid;
-            grid-template-columns: repeat(3, 55px);
-            grid-template-rows: repeat(3, 55px);
-            gap: 5px;
+            grid-template-columns: repeat(3, 52px);
+            grid-template-rows: repeat(3, 52px);
+            gap: 4px;
             pointer-events: auto;
         }
         .btn-pad {
-            background: rgba(255, 255, 255, 0.25);
-            border: 2px solid rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.45);
             border-radius: 10px;
-            color: white;
-            font-size: 1.4rem;
+            color: #fff;
+            font-size: 1.3rem;
             font-weight: bold;
             display: flex;
             justify-content: center;
             align-items: center;
+            backdrop-filter: blur(2px);
         }
-        .btn-pad:active {
-            background: rgba(255, 204, 0, 0.6);
-        }
+        .btn-pad:active { background: rgba(255, 204, 0, 0.65); }
+
         .acciones {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
             align-items: flex-end;
             pointer-events: auto;
         }
-        .fila-acciones {
-            display: flex;
-            gap: 10px;
-        }
+        .fila-acciones { display: flex; gap: 10px; }
         .btn-accion {
-            width: 65px;
-            height: 65px;
+            width: 62px;
+            height: 62px;
             border-radius: 50%;
-            border: 3px solid #fff;
+            border: 2px solid #fff;
             font-weight: bold;
             color: #fff;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             display: flex;
             justify-content: center;
             align-items: center;
-            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
         }
-        #btn-disparar { background: rgba(220, 20, 60, 0.75); }
-        #btn-coche { background: rgba(30, 144, 255, 0.75); }
-        #btn-arma { background: rgba(255, 165, 0, 0.75); width: 50px; height: 50px; font-size: 0.75rem; }
+        #btn-disparar { background: rgba(220, 20, 60, 0.8); width: 70px; height: 70px; font-size: 0.9rem; }
+        #btn-coche { background: rgba(30, 144, 255, 0.8); }
+        #btn-arma { background: rgba(255, 140, 0, 0.8); width: 52px; height: 52px; font-size: 0.72rem; }
         .btn-accion:active { transform: scale(0.9); }
+
         #aviso-coche {
             position: fixed;
-            bottom: 180px;
+            bottom: 165px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(0,0,0,0.8);
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid #00ffcc;
             color: #00ffcc;
-            padding: 6px 14px;
+            padding: 5px 12px;
             border-radius: 6px;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             display: none;
             z-index: 12;
         }
@@ -164,20 +174,21 @@
 </head>
 <body>
 
-    <div id="canvas-container"></div>
-    <div id="mira"></div>
+    <canvas id="gameCanvas"></canvas>
 
     <div class="hud">
         <div class="stats">
             <div>PUNTOS: $<span id="puntos">000000</span></div>
-            <div style="font-size: 0.85rem; color: #fff;">ARMA: <span id="arma-nombre">PISTOLA</span></div>
+            <div style="font-size: 0.8rem; color: #fff;">ARMA: <span id="arma-nombre">PISTOLA 9MM</span></div>
             <div class="estrellas" id="estrellas">★☆☆☆☆</div>
+            <div class="oleada">OLEADA: <span id="oleada-num">1</span> | ENEMIGOS: <span id="enemigos-vivos">0</span></div>
         </div>
         <div class="botones-superiores">
-            <button class="btn-hud" onclick="cambiarVista()">📷 1ª / 3ª PERSONA</button>
+            <button class="btn-hud" id="btn-vista" onclick="cambiarVista()">📷 1ª PERSONA</button>
         </div>
     </div>
 
+    <div id="banner-oleada">¡TODOS ELIMINADOS!<br>NUEVA OLEADA EN CAMINO...</div>
     <div id="aviso-coche">Pulsa COCHE para subir</div>
 
     <div class="controles-movil">
@@ -203,9 +214,8 @@
     </div>
 
     <script>
-        const canvas = document.createElement('canvas');
+        const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-        document.getElementById('canvas-container').appendChild(canvas);
 
         function resize() {
             canvas.width = window.innerWidth;
@@ -214,74 +224,146 @@
         window.addEventListener('resize', resize);
         resize();
 
+        // --- MAPA LIBERTY CITY (16x16 Bloques) ---
+        // 0 = Calle asfaltada, 1-5 = Edificios con texturas procedurales
         const MAP_SIZE = 16;
         const TILE_SIZE = 64;
         const map = [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-            [1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1],
-            [1,0,2,2,0,0,1,0,3,3,0,0,2,2,0,1],
-            [1,0,2,2,0,0,0,0,3,3,0,0,2,2,0,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-            [1,0,0,0,4,4,0,0,0,0,5,5,0,0,0,1],
-            [1,1,0,0,4,4,0,0,0,0,5,5,0,0,0,1],
+            [1,0,2,2,0,3,3,0,4,4,0,5,5,0,0,1],
+            [1,0,2,2,0,3,3,0,4,4,0,5,5,0,0,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-            [1,0,3,3,0,0,0,0,0,0,0,0,4,4,0,1],
-            [1,0,3,3,0,0,2,2,0,0,0,0,4,4,0,1],
-            [1,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1],
-            [1,0,0,0,0,0,0,0,0,0,3,3,0,0,0,1],
-            [1,0,5,5,0,0,0,0,0,0,3,3,0,0,0,1],
-            [1,0,5,5,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,3,3,0,0,0,0,0,0,0,2,2,0,0,1],
+            [1,0,3,3,0,0,5,5,5,0,0,2,2,0,0,1],
+            [1,0,0,0,0,0,5,5,5,0,0,0,0,0,0,1],
+            [1,0,4,4,0,0,0,0,0,0,0,3,3,0,0,1],
+            [1,0,4,4,0,2,2,0,4,4,0,3,3,0,0,1],
+            [1,0,0,0,0,2,2,0,4,4,0,0,0,0,0,1],
+            [1,0,5,5,0,0,0,0,0,0,0,4,4,0,0,1],
+            [1,0,5,5,0,3,3,0,2,2,0,4,4,0,0,1],
+            [1,0,0,0,0,3,3,0,2,2,0,0,0,0,0,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
         ];
 
-        const colors = {
-            1: '#555555',
-            2: '#8b4513',
-            3: '#4682b4',
-            4: '#b22222',
-            5: '#556b2f'
-        };
+        // --- TEXTURAS PROCEDURALES HD PARA EDIFICIOS ---
+        const wallTextures = {};
+        function crearTexturaEdificio(id, baseColor, winColor, stripeColor) {
+            const c = document.createElement('canvas');
+            c.width = 64;
+            c.height = 64;
+            const tctx = c.getContext('2d');
 
-        let player = {
+            // Base fachada
+            tctx.fillStyle = baseColor;
+            tctx.fillRect(0, 0, 64, 64);
+
+            // Detalles de ladrillo/hormigón
+            tctx.fillStyle = stripeColor;
+            tctx.fillRect(0, 0, 64, 4);
+            tctx.fillRect(0, 60, 64, 4);
+
+            // Ventanas iluminadas
+            for (let wy = 10; wy < 54; wy += 14) {
+                for (let wx = 8; wx < 56; wx += 14) {
+                    tctx.fillStyle = '#111';
+                    tctx.fillRect(wx - 1, wy - 1, 10, 10);
+                    tctx.fillStyle = Math.random() > 0.25 ? winColor : '#222b38';
+                    tctx.fillRect(wx, wy, 8, 8);
+                }
+            }
+            wallTextures[id] = c;
+        }
+
+        crearTexturaEdificio(1, '#4a4e69', '#ffe066', '#22223b'); // Muro perímetro
+        crearTexturaEdificio(2, '#8d3b32', '#ffd166', '#5e211b'); // Ladrillo rojo
+        crearTexturaEdificio(3, '#3d5a80', '#a8dadc', '#293241'); // Cristal azulado
+        crearTexturaEdificio(4, '#588157', '#e9edc9', '#344e41'); // Edificio verde
+        crearTexturaEdificio(5, '#6c757d', '#f8f9fa', '#495057'); // Rascacielos gris
+
+        // --- ESTADO DEL JUGADOR Y MUNDO ---
+        const player = {
             x: 1.5 * TILE_SIZE,
             y: 1.5 * TILE_SIZE,
             angle: 0,
             speed: 0,
-            inCar: null
+            inCar: null,
+            firstPerson: true
         };
 
-        let cars = [
-            { x: 4.5 * TILE_SIZE, y: 1.5 * TILE_SIZE, angle: 0, color: '#ff0000', speed: 0 },
-            { x: 7.5 * TILE_SIZE, y: 7.5 * TILE_SIZE, angle: Math.PI / 2, color: '#ffcc00', speed: 0 },
-            { x: 11.5 * TILE_SIZE, y: 4.5 * TILE_SIZE, angle: Math.PI, color: '#0088ff', speed: 0 }
+        let puntos = 0;
+        let oleada = 1;
+        let reapareciendo = false;
+        let armaIdx = 0;
+        const armas = [
+            { nombre: 'PISTOLA 9MM', cadencia: 280, color: '#222', largo: 1.0, rafaga: 1 },
+            { nombre: 'UZI METRALLETA', cadencia: 95, color: '#444', largo: 1.3, rafaga: 1 },
+            { nombre: 'ESCOPETA', cadencia: 600, color: '#5c3a21', largo: 1.5, rafaga: 3 }
+        ];
+        let ultimoDisparo = 0;
+        let retrocesoArma = 0;
+        let fogonazo = 0;
+
+        // Coches conducibles con detalles gráficos
+        const coches = [
+            { x: 4.5 * TILE_SIZE, y: 1.5 * TILE_SIZE, angle: 0, speed: 0, color: '#e63946', techo: '#ff758f', nombre: 'Deportivo' },
+            { x: 7.5 * TILE_SIZE, y: 4.5 * TILE_SIZE, angle: Math.PI / 2, speed: 0, color: '#ffb703', techo: '#ffd166', nombre: 'Taxi' },
+            { x: 10.5 * TILE_SIZE, y: 7.5 * TILE_SIZE, angle: Math.PI, speed: 0, color: '#0077b6', techo: '#90e0ef', nombre: 'Patrulla' },
+            { x: 1.5 * TILE_SIZE, y: 10.5 * TILE_SIZE, angle: -Math.PI / 2, speed: 0, color: '#2a9d8f', techo: '#80ed99', nombre: 'Coupé' }
         ];
 
-        let peds = [];
-        for (let i = 0; i < 15; i++) {
-            peds.push({
-                x: (2 + Math.random() * 12) * TILE_SIZE,
-                y: (2 + Math.random() * 12) * TILE_SIZE,
-                angle: Math.random() * Math.PI * 2,
-                color: '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0'),
-                alive: true
-            });
+        // --- ENEMIGOS / PEATONES CON REAPARICIÓN POR OLEADAS ---
+        let enemigos = [];
+        const particulas = [];
+        const balas = [];
+
+        function generarOleada(numOleada) {
+            enemigos = [];
+            const cantidad = 8 + (numOleada * 3); // Más enemigos cada oleada
+            const coloresRopa = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#f72585'];
+
+            let intentos = 0;
+            while (enemigos.length < cantidad && intentos < 500) {
+                intentos++;
+                const gx = Math.floor(Math.random() * (MAP_SIZE - 2)) + 1;
+                const gy = Math.floor(Math.random() * (MAP_SIZE - 2)) + 1;
+                if (map[gy][gx] === 0) {
+                    const ex = (gx + 0.5) * TILE_SIZE;
+                    const ey = (gy + 0.5) * TILE_SIZE;
+                    // Evitar aparecer encima del jugador
+                    if (Math.hypot(ex - player.x, ey - player.y) > 120) {
+                        enemigos.push({
+                            x: ex,
+                            y: ey,
+                            dir: Math.random() * Math.PI * 2,
+                            color: coloresRopa[Math.floor(Math.random() * coloresRopa.length)],
+                            paso: Math.random() * 10
+                        });
+                    }
+                }
+            }
+            actualizarHUD();
         }
 
-        let bullets = [];
-        let firstPerson = true;
-        let points = 0;
-        let stars = 0;
-        let weaponIdx = 0;
-        const weapons = [
-            { name: 'PISTOLA', cooldown: 300, color: '#222', length: 90 },
-            { name: 'AMETRALLADORA', cooldown: 100, color: '#444', length: 130 }
-        ];
-        let lastShot = 0;
-        let recoil = 0;
+        function crearExplosionSangre(x, y, color) {
+            for (let i = 0; i < 14; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const vel = 1 + Math.random() * 3.5;
+                particulas.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(ang) * vel,
+                    vy: Math.sin(ang) * vel,
+                    vida: 25 + Math.random() * 15,
+                    color: i % 2 === 0 ? '#d90429' : color,
+                    tam: 3 + Math.random() * 4
+                });
+            }
+        }
 
+        // --- CONTROLES TÁCTILES Y TECLADO ---
         const keys = { up: false, down: false, left: false, right: false };
-
         ['up', 'down', 'left', 'right'].forEach(id => {
             const el = document.getElementById(id);
             el.addEventListener('touchstart', e => { e.preventDefault(); keys[id] = true; });
@@ -306,40 +388,38 @@
             if (e.key === 'd' || e.key === 'ArrowRight') keys.right = false;
         });
 
-        let lastTouchX = null;
-        window.addEventListener('touchmove', e => {
+        // Deslizar dedo para girar cámara en móvil
+        let touchPrevX = null;
+        canvas.addEventListener('touchmove', e => {
             const t = e.touches[0];
-            if (t.clientY < window.innerHeight - 180) {
-                if (lastTouchX !== null) {
-                    player.angle += (t.clientX - lastTouchX) * 0.008;
-                }
-                lastTouchX = t.clientX;
+            if (touchPrevX !== null) {
+                player.angle += (t.clientX - touchPrevX) * 0.007;
             }
+            touchPrevX = t.clientX;
         });
-        window.addEventListener('touchend', () => { lastTouchX = null; });
+        canvas.addEventListener('touchend', () => { touchPrevX = null; });
 
         function cambiarVista() {
-            firstPerson = !firstPerson;
-            document.getElementById('mira').style.display = firstPerson ? 'block' : 'none';
+            player.firstPerson = !player.firstPerson;
+            document.getElementById('btn-vista').textContent = player.firstPerson ? '📷 1ª PERSONA' : '🚁 3ª PERSONA';
         }
 
         function cambiarArma() {
-            weaponIdx = (weaponIdx + 1) % weapons.length;
-            document.getElementById('arma-nombre').textContent = weapons[weaponIdx].name;
+            armaIdx = (armaIdx + 1) % armas.length;
+            document.getElementById('arma-nombre').textContent = armas[armaIdx].nombre;
         }
 
         function usarCoche() {
             if (player.inCar) {
-                player.x = player.inCar.x + Math.cos(player.inCar.angle + Math.PI/2) * 35;
-                player.y = player.inCar.y + Math.sin(player.inCar.angle + Math.PI/2) * 35;
+                player.x = player.inCar.x + Math.cos(player.inCar.angle + Math.PI / 2) * 28;
+                player.y = player.inCar.y + Math.sin(player.inCar.angle + Math.PI / 2) * 28;
                 player.inCar = null;
                 return;
             }
-            for (let c of cars) {
-                if (Math.hypot(player.x - c.x, player.y - c.y) < 55) {
+            for (let c of coches) {
+                if (Math.hypot(player.x - c.x, player.y - c.y) < 42) {
                     player.inCar = c;
-                    player.angle = c.angle;
-                    addPoints(500);
+                    sumarPuntos(250);
                     break;
                 }
             }
@@ -348,57 +428,82 @@
         function disparar() {
             if (player.inCar) return;
             const now = Date.now();
-            if (now - lastShot < weapons[weaponIdx].cooldown) return;
-            lastShot = now;
-            recoil = 20;
-            bullets.push({
-                x: player.x,
-                y: player.y,
-                angle: player.angle,
-                life: 40
-            });
+            const arma = armas[armaIdx];
+            if (now - ultimoDisparo < arma.cadencia) return;
+            ultimoDisparo = now;
+
+            retrocesoArma = 18;
+            fogonazo = 4;
+
+            for (let i = 0; i < arma.rafaga; i++) {
+                const dispersion = (i - (arma.rafaga - 1) / 2) * 0.08;
+                const ang = player.angle + dispersion;
+                balas.push({
+                    x: player.x + Math.cos(ang) * 14,
+                    y: player.y + Math.sin(ang) * 14,
+                    vx: Math.cos(ang) * 11,
+                    vy: Math.sin(ang) * 11,
+                    vida: 45
+                });
+            }
         }
 
-        function addPoints(val) {
-            points += val;
-            document.getElementById('puntos').textContent = String(points).padStart(6, '0');
-            stars = Math.min(5, Math.floor(points / 1500));
-            document.getElementById('estrellas').textContent = '★'.repeat(stars) + '☆'.repeat(5 - stars);
+        function sumarPuntos(pts) {
+            puntos += pts;
+            actualizarHUD();
         }
 
-        function isWall(x, y) {
+        function actualizarHUD() {
+            document.getElementById('puntos').textContent = String(puntos).padStart(6, '0');
+            const estrellas = Math.min(5, Math.floor(puntos / 1200));
+            document.getElementById('estrellas').textContent = '★'.repeat(estrellas) + '☆'.repeat(5 - estrellas);
+            document.getElementById('oleada-num').textContent = oleada;
+            document.getElementById('enemigos-vivos').textContent = enemigos.length;
+        }
+
+        function esPared(x, y) {
             const gx = Math.floor(x / TILE_SIZE);
             const gy = Math.floor(y / TILE_SIZE);
             if (gx < 0 || gy < 0 || gx >= MAP_SIZE || gy >= MAP_SIZE) return true;
             return map[gy][gx] !== 0;
         }
 
+        // --- ACTUALIZACIÓN DE LÓGICA ---
         function update() {
-            if (recoil > 0) recoil -= 2;
+            if (retrocesoArma > 0) retrocesoArma *= 0.8;
+            if (fogonazo > 0) fogonazo--;
 
-            if (keys.left) player.angle -= 0.05;
-            if (keys.right) player.angle += 0.05;
+            const turnSpeed = 0.055;
+            if (keys.left) player.angle -= turnSpeed;
+            if (keys.right) player.angle += turnSpeed;
 
             if (player.inCar) {
-                const c = player.inCar;
-                if (keys.up) c.speed = Math.min(7, c.speed + 0.3);
-                else if (keys.down) c.speed = Math.max(-3.5, c.speed - 0.3);
-                else c.speed *= 0.94;
+                const car = player.inCar;
+                if (keys.up) car.speed = Math.min(6.2, car.speed + 0.25);
+                else if (keys.down) car.speed = Math.max(-3.0, car.speed - 0.25);
+                else car.speed *= 0.94;
 
-                if (Math.abs(c.speed) > 0.2) {
-                    c.angle = player.angle;
+                if (Math.abs(car.speed) > 0.2) {
+                    car.angle = player.angle;
                 }
-                const nx = c.x + Math.cos(c.angle) * c.speed;
-                const ny = c.y + Math.sin(c.angle) * c.speed;
-                if (!isWall(nx, ny)) {
-                    c.x = nx;
-                    c.y = ny;
-                } else {
-                    c.speed = 0;
+
+                const nx = car.x + Math.cos(car.angle) * car.speed;
+                const ny = car.y + Math.sin(car.angle) * car.speed;
+
+                if (!esPared(nx, car.y)) car.x = nx; else car.speed *= -0.3;
+                if (!esPared(car.x, ny)) car.y = ny; else car.speed *= -0.3;
+
+                player.x = car.x;
+                player.y = car.y;
+
+                // Atropellar enemigos con el coche
+                for (let i = enemigos.length - 1; i >= 0; i--) {
+                    if (Math.hypot(car.x - enemigos[i].x, car.y - enemigos[i].y) < 26 && Math.abs(car.speed) > 1.5) {
+                        crearExplosionSangre(enemigos[i].x, enemigos[i].y, enemigos[i].color);
+                        enemigos.splice(i, 1);
+                        sumarPuntos(300);
+                    }
                 }
-                player.x = c.x;
-                player.y = c.y;
-                document.getElementById('aviso-coche').style.display = 'none';
             } else {
                 const moveSpeed = 3.2;
                 let dx = 0, dy = 0;
@@ -410,204 +515,441 @@
                     dx -= Math.cos(player.angle) * moveSpeed;
                     dy -= Math.sin(player.angle) * moveSpeed;
                 }
-                if (!isWall(player.x + dx, player.y)) player.x += dx;
-                if (!isWall(player.x, player.y + dy)) player.y += dy;
 
-                let nearCar = cars.some(c => Math.hypot(player.x - c.x, player.y - c.y) < 55);
-                document.getElementById('aviso-coche').style.display = nearCar ? 'block' : 'none';
+                if (!esPared(player.x + dx, player.y)) player.x += dx;
+                if (!esPared(player.x, player.y + dy)) player.y += dy;
+
+                // Aviso coche cercano
+                let cerca = coches.some(c => Math.hypot(player.x - c.x, player.y - c.y) < 42);
+                document.getElementById('aviso-coche').style.display = cerca ? 'block' : 'none';
             }
 
-            for (let i = bullets.length - 1; i >= 0; i--) {
-                const b = bullets[i];
-                b.x += Math.cos(b.angle) * 14;
-                b.y += Math.sin(b.angle) * 14;
-                b.life--;
-                if (isWall(b.x, b.y)) b.life = 0;
+            // Actualizar balas
+            for (let i = balas.length - 1; i >= 0; i--) {
+                const b = balas[i];
+                b.x += b.vx;
+                b.y += b.vy;
+                b.vida--;
 
-                for (let p of peds) {
-                    if (p.alive && Math.hypot(b.x - p.x, b.y - p.y) < 20) {
-                        p.alive = false;
-                        b.life = 0;
-                        addPoints(250);
+                if (esPared(b.x, b.y)) {
+                    balas.splice(i, 1);
+                    continue;
+                }
+
+                for (let j = enemigos.length - 1; j >= 0; j--) {
+                    if (Math.hypot(b.x - enemigos[j].x, b.y - enemigos[j].y) < 16) {
+                        crearExplosionSangre(enemigos[j].x, enemigos[j].y, enemigos[j].color);
+                        enemigos.splice(j, 1);
+                        balas.splice(i, 1);
+                        sumarPuntos(200);
+                        break;
                     }
                 }
-                if (b.life <= 0) bullets.splice(i, 1);
+
+                if (balas[i] && b.vida <= 0) balas.splice(i, 1);
             }
 
-            for (let p of peds) {
-                if (!p.alive) continue;
-                const nx = p.x + Math.cos(p.angle) * 0.8;
-                const ny = p.y + Math.sin(p.angle) * 0.8;
-                if (!isWall(nx, ny)) {
-                    p.x = nx;
-                    p.y = ny;
+            // Mover enemigos
+            for (let e of enemigos) {
+                e.paso += 0.15;
+                const nx = e.x + Math.cos(e.dir) * 1.1;
+                const ny = e.y + Math.sin(e.dir) * 1.1;
+                if (!esPared(nx, ny)) {
+                    e.x = nx;
+                    e.y = ny;
                 } else {
-                    p.angle += Math.PI / 2;
+                    e.dir = Math.random() * Math.PI * 2;
                 }
+                if (Math.random() < 0.015) e.dir += (Math.random() - 0.5) * 2;
+            }
+
+            // Actualizar partículas
+            for (let i = particulas.length - 1; i >= 0; i--) {
+                const p = particulas[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vx *= 0.9;
+                p.vy *= 0.9;
+                p.vida--;
+                if (p.vida <= 0) particulas.splice(i, 1);
+            }
+
+            // --- COMPROBAR SI TODOS HAN MUERTO PARA REAPARECER ---
+            if (enemigos.length === 0 && !reapareciendo) {
+                reapareciendo = true;
+                oleada++;
+                const banner = document.getElementById('banner-oleada');
+                banner.innerHTML = `¡TODOS ELIMINADOS!<br>OLEADA ${oleada} REAPARECIENDO...`;
+                banner.style.display = 'block';
+
+                setTimeout(() => {
+                    generarOleada(oleada);
+                    banner.style.display = 'none';
+                    reapareciendo = false;
+                }, 1800);
             }
         }
 
+        // --- RENDERIZADO GRÁFICO MEJORADO ---
         function renderFirstPerson() {
             const w = canvas.width;
             const h = canvas.height;
-            ctx.fillStyle = '#87ceeb';
-            ctx.fillRect(0, 0, w, h / 2);
-            ctx.fillStyle = '#333333';
-            ctx.fillRect(0, h / 2, w, h / 2);
+            const halfH = h / 2;
+
+            // Cielo degradado realista
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, halfH);
+            skyGrad.addColorStop(0, '#1d3557');
+            skyGrad.addColorStop(0.7, '#457b9d');
+            skyGrad.addColorStop(1, '#a8dadc');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, w, halfH);
+
+            // Asfalto con perspectiva y líneas de profundidad
+            const floorGrad = ctx.createLinearGradient(0, halfH, 0, h);
+            floorGrad.addColorStop(0, '#1a1c20');
+            floorGrad.addColorStop(0.3, '#2b2e36');
+            floorGrad.addColorStop(1, '#3d414d');
+            ctx.fillStyle = floorGrad;
+            ctx.fillRect(0, halfH, w, halfH);
 
             const FOV = Math.PI / 3;
-            const numRays = Math.floor(w / 4);
+            const numRays = Math.floor(w / 3);
+            const rayWidth = w / numRays;
             const zBuffer = new Array(numRays);
 
+            // Raycasting con texturas HD y sombreado por distancia
             for (let i = 0; i < numRays; i++) {
                 const rayAngle = (player.angle - FOV / 2) + (i / numRays) * FOV;
+                const sin = Math.sin(rayAngle);
+                const cos = Math.cos(rayAngle);
+
                 let dist = 0;
                 let hitWall = 0;
-                const step = 4;
-                const cos = Math.cos(rayAngle);
-                const sin = Math.sin(rayAngle);
+                let wallX = 0;
+                let side = 0;
 
-                while (!hitWall && dist < 800) {
-                    dist += step;
+                while (dist < 750) {
+                    dist += 2;
                     const rx = player.x + cos * dist;
                     const ry = player.y + sin * dist;
                     const gx = Math.floor(rx / TILE_SIZE);
                     const gy = Math.floor(ry / TILE_SIZE);
+
                     if (gx < 0 || gy < 0 || gx >= MAP_SIZE || gy >= MAP_SIZE) {
                         hitWall = 1;
-                    } else if (map[gy][gx] !== 0) {
+                        break;
+                    }
+                    if (map[gy][gx] !== 0) {
                         hitWall = map[gy][gx];
+                        const bx = rx % TILE_SIZE;
+                        const by = ry % TILE_SIZE;
+                        if (bx < 3 || bx > TILE_SIZE - 3) {
+                            wallX = by;
+                            side = 1;
+                        } else {
+                            wallX = bx;
+                            side = 0;
+                        }
+                        break;
                     }
                 }
 
-                const correctedDist = dist * Math.cos(rayAngle - player.angle);
-                zBuffer[i] = correctedDist;
-                const wallHeight = (TILE_SIZE * h) / (correctedDist + 0.1);
-                ctx.fillStyle = colors[hitWall] || '#555';
-                ctx.fillRect(i * 4, (h - wallHeight) / 2, 4, wallHeight);
+                const perpDist = dist * Math.cos(rayAngle - player.angle);
+                zBuffer[i] = perpDist;
+
+                const wallHeight = (TILE_SIZE * h) / (perpDist + 0.001);
+                const wallTop = halfH - wallHeight / 2;
+
+                // Dibujar franja de textura del edificio
+                const tex = wallTextures[hitWall] || wallTextures[1];
+                const texX = Math.floor(wallX) % 64;
+                ctx.drawImage(tex, texX, 0, 1, 64, i * rayWidth, wallTop, rayWidth + 1, wallHeight);
+
+                // Sombra lateral y niebla por distancia
+                const shade = Math.min(0.85, (perpDist / 750) + (side ? 0.2 : 0));
+                ctx.fillStyle = `rgba(10, 12, 18, ${shade})`;
+                ctx.fillRect(i * rayWidth, wallTop, rayWidth + 1, wallHeight);
             }
 
-            // Sprites (Coches y Peatones)
-            let sprites = [];
-            cars.forEach(c => {
-                if (c !== player.inCar) sprites.push({ x: c.x, y: c.y, color: c.color, type: 'car' });
-            });
-            peds.forEach(p => {
-                if (p.alive) sprites.push({ x: p.x, y: p.y, color: p.color, type: 'ped' });
-            });
+            // Sprites 3D (Enemigos, Coches, Balas, Partículas) ordenados por distancia
+            const sprites = [];
+            enemigos.forEach(e => sprites.push({ type: 'enemy', x: e.x, y: e.y, data: e }));
+            coches.forEach(c => { if (c !== player.inCar) sprites.push({ type: 'car', x: c.x, y: c.y, data: c }); });
+            balas.forEach(b => sprites.push({ type: 'bullet', x: b.x, y: b.y }));
+            particulas.forEach(p => sprites.push({ type: 'particle', x: p.x, y: p.y, data: p }));
 
-            sprites.sort((a, b) => Math.hypot(b.x - player.x, b.y - player.y) - Math.hypot(a.x - player.x, a.y - player.y));
+            sprites.forEach(s => {
+                s.dist = Math.hypot(s.x - player.x, s.y - player.y);
+            });
+            sprites.sort((a, b) => b.dist - a.dist);
 
             for (let s of sprites) {
                 const dx = s.x - player.x;
                 const dy = s.y - player.y;
-                const dist = Math.hypot(dx, dy);
                 let spriteAngle = Math.atan2(dy, dx) - player.angle;
                 while (spriteAngle < -Math.PI) spriteAngle += Math.PI * 2;
                 while (spriteAngle > Math.PI) spriteAngle -= Math.PI * 2;
 
-                if (Math.abs(spriteAngle) < FOV / 1.5 && dist > 10) {
+                if (Math.abs(spriteAngle) < FOV * 0.7 && s.dist > 10) {
                     const screenX = (0.5 + spriteAngle / FOV) * w;
-                    const size = (TILE_SIZE * h) / dist;
-                    const rayIdx = Math.floor(screenX / 4);
-                    if (rayIdx >= 0 && rayIdx < numRays && dist < zBuffer[rayIdx]) {
-                        ctx.fillStyle = s.color;
-                        if (s.type === 'car') {
-                            ctx.fillRect(screenX - size * 0.4, h / 2, size * 0.8, size * 0.35);
-                        } else {
-                            ctx.fillRect(screenX - size * 0.15, h / 2 - size * 0.1, size * 0.3, size * 0.5);
-                        }
+                    const rayIdx = Math.floor(screenX / rayWidth);
+                    if (rayIdx >= 0 && rayIdx < numRays && zBuffer[rayIdx] < s.dist) continue;
+
+                    const spriteScale = (TILE_SIZE * h) / s.dist;
+
+                    if (s.type === 'enemy') {
+                        const bob = Math.sin(s.data.paso) * (spriteScale * 0.04);
+                        const ew = spriteScale * 0.38;
+                        const eh = spriteScale * 0.65;
+                        const ey = halfH - eh * 0.35 + bob;
+
+                        // Sombra en el suelo
+                        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+                        ctx.beginPath();
+                        ctx.ellipse(screenX, ey + eh, ew * 0.6, ew * 0.2, 0, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        // Piernas
+                        ctx.fillStyle = '#1d3557';
+                        ctx.fillRect(screenX - ew * 0.35, ey + eh * 0.55, ew * 0.28, eh * 0.45);
+                        ctx.fillRect(screenX + ew * 0.07, ey + eh * 0.55, ew * 0.28, eh * 0.45);
+
+                        // Torso con chaqueta de color
+                        ctx.fillStyle = s.data.color;
+                        ctx.fillRect(screenX - ew / 2, ey + eh * 0.2, ew, eh * 0.4);
+
+                        // Cabeza y ojos
+                        ctx.fillStyle = '#ffcdb2';
+                        ctx.fillRect(screenX - ew * 0.3, ey, ew * 0.6, eh * 0.22);
+                        ctx.fillStyle = '#000';
+                        ctx.fillRect(screenX - ew * 0.15, ey + eh * 0.08, ew * 0.1, eh * 0.05);
+                        ctx.fillRect(screenX + ew * 0.05, ey + eh * 0.08, ew * 0.1, eh * 0.05);
+
+                    } else if (s.type === 'car') {
+                        const cw = spriteScale * 0.95;
+                        const ch = spriteScale * 0.48;
+                        const cy = halfH + spriteScale * 0.05;
+
+                        // Sombra coche
+                        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+                        ctx.fillRect(screenX - cw * 0.55, cy + ch * 0.85, cw * 1.1, ch * 0.2);
+
+                        // Carrocería
+                        ctx.fillStyle = s.data.color;
+                        ctx.fillRect(screenX - cw / 2, cy + ch * 0.35, cw, ch * 0.55);
+                        // Cabina y cristales
+                        ctx.fillStyle = s.data.techo;
+                        ctx.fillRect(screenX - cw * 0.32, cy, cw * 0.64, ch * 0.4);
+                        ctx.fillStyle = '#111';
+                        ctx.fillRect(screenX - cw * 0.26, cy + ch * 0.06, cw * 0.52, ch * 0.28);
+
+                        // Ruedas y faros
+                        ctx.fillStyle = '#111';
+                        ctx.fillRect(screenX - cw * 0.42, cy + ch * 0.78, cw * 0.22, ch * 0.25);
+                        ctx.fillRect(screenX + cw * 0.2, cy + ch * 0.78, cw * 0.22, ch * 0.25);
+                        ctx.fillStyle = '#fff3b0';
+                        ctx.fillRect(screenX - cw * 0.45, cy + ch * 0.45, cw * 0.12, ch * 0.12);
+                        ctx.fillRect(screenX + cw * 0.33, cy + ch * 0.45, cw * 0.12, ch * 0.12);
+
+                    } else if (s.type === 'bullet') {
+                        ctx.fillStyle = '#ffe066';
+                        ctx.beginPath();
+                        ctx.arc(screenX, halfH + 10, Math.max(3, spriteScale * 0.05), 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (s.type === 'particle') {
+                        ctx.fillStyle = s.data.color;
+                        const pSize = Math.max(2, spriteScale * 0.06);
+                        ctx.fillRect(screenX - pSize / 2, halfH + spriteScale * 0.2, pSize, pSize);
                     }
                 }
             }
 
-            // Arma en primera persona
-            if (!player.inCar) {
-                const wp = weapons[weaponIdx];
-                ctx.fillStyle = wp.color;
-                ctx.fillRect(w * 0.65, h - wp.length + recoil, 35, wp.length);
-                ctx.fillStyle = '#ffcc99';
-                ctx.fillRect(w * 0.64, h - 40 + recoil, 45, 45);
+            // --- VISTA PRIMERA PERSONA: ARMA O VOLANTE ---
+            if (player.inCar) {
+                // Salpicadero y volante en primera persona
+                ctx.fillStyle = '#161a1d';
+                ctx.fillRect(0, h - 75, w, 75);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 14;
+                ctx.beginPath();
+                ctx.arc(w / 2, h - 20, 75, Math.PI, 0);
+                ctx.stroke();
+            } else {
+                // Mira en el centro
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(w / 2, halfH, 10, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = '#ff2a2a';
+                ctx.fillRect(w / 2 - 2, halfH - 2, 4, 4);
+
+                // Mano y arma 3D en primera persona
+                const arma = armas[armaIdx];
+                const gunX = w * 0.68;
+                const gunY = h - 120 + retrocesoArma;
+
+                // Fogonazo al disparar
+                if (fogonazo > 0) {
+                    ctx.fillStyle = '#ffd166';
+                    ctx.beginPath();
+                    ctx.arc(gunX - 15, gunY - 25, 28 + Math.random() * 10, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Cañón metálico con brillo
+                ctx.fillStyle = arma.color;
+                ctx.fillRect(gunX - 24, gunY - 20, 34, 85 * arma.largo);
+                ctx.fillStyle = '#777';
+                ctx.fillRect(gunX - 18, gunY - 20, 8, 80 * arma.largo);
+
+                // Mano enguantada
+                ctx.fillStyle = '#f4a261';
+                ctx.fillRect(gunX - 28, gunY + 45, 44, 55);
+                ctx.fillStyle = '#e76f51'; // Manga chaqueta naranja GTA 1
+                ctx.fillRect(gunX - 32, gunY + 85, 55, 80);
             }
         }
 
         function renderThirdPerson() {
             const w = canvas.width;
             const h = canvas.height;
-            ctx.fillStyle = '#222';
+
+            ctx.fillStyle = '#262930';
             ctx.fillRect(0, 0, w, h);
 
             ctx.save();
             ctx.translate(w / 2 - player.x, h / 2 - player.y);
 
+            // Dibujar calles y aceras
             for (let y = 0; y < MAP_SIZE; y++) {
                 for (let x = 0; x < MAP_SIZE; x++) {
-                    const tile = map[y][x];
-                    if (tile !== 0) {
-                        ctx.fillStyle = colors[tile];
-                        ctx.fillRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
-                        ctx.strokeStyle = '#111';
-                        ctx.strokeRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+                    const px = x * TILE_SIZE;
+                    const py = y * TILE_SIZE;
+                    if (map[y][x] === 0) {
+                        ctx.fillStyle = '#343a40';
+                        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+                        ctx.strokeStyle = '#495057';
+                        ctx.strokeRect(px, py, TILE_SIZE, TILE_SIZE);
                     } else {
-                        ctx.fillStyle = '#3a3a3a';
-                        ctx.fillRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+                        // Sombra del edificio
+                        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+                        ctx.fillRect(px + 8, py + 8, TILE_SIZE, TILE_SIZE);
+                        // Techo del edificio
+                        ctx.drawImage(wallTextures[map[y][x]], px, py, TILE_SIZE, TILE_SIZE);
+                        ctx.strokeStyle = '#111';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(px, py, TILE_SIZE, TILE_SIZE);
                     }
                 }
             }
 
-            peds.forEach(p => {
-                if (!p.alive) return;
+            // Partículas en el suelo
+            for (let p of particulas) {
                 ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
-                ctx.fill();
-            });
+                ctx.fillRect(p.x - p.tam / 2, p.y - p.tam / 2, p.tam, p.tam);
+            }
 
-            cars.forEach(c => {
+            // Coches vista aérea
+            for (let c of coches) {
                 ctx.save();
                 ctx.translate(c.x, c.y);
                 ctx.rotate(c.angle);
+                ctx.fillStyle = 'rgba(0,0,0,0.4)';
+                ctx.fillRect(-20, -10, 44, 24);
                 ctx.fillStyle = c.color;
                 ctx.fillRect(-22, -12, 44, 24);
-                ctx.fillStyle = '#111';
-                ctx.fillRect(-8, -10, 18, 20);
+                ctx.fillStyle = c.techo;
+                ctx.fillRect(-10, -9, 20, 18);
                 ctx.restore();
-            });
+            }
 
-            bullets.forEach(b => {
-                ctx.fillStyle = '#ffff00';
+            // Enemigos vista aérea
+            for (let e of enemigos) {
+                ctx.fillStyle = e.color;
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffcdb2';
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Balas
+            ctx.fillStyle = '#ffe066';
+            for (let b of balas) {
                 ctx.beginPath();
                 ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
                 ctx.fill();
-            });
+            }
 
+            // Jugador a pie
             if (!player.inCar) {
                 ctx.save();
                 ctx.translate(player.x, player.y);
                 ctx.rotate(player.angle);
-                ctx.fillStyle = '#ff6600';
+                ctx.fillStyle = '#ff6b00'; // Chaqueta naranja GTA 1
                 ctx.beginPath();
-                ctx.arc(0, 0, 12, 0, Math.PI * 2);
+                ctx.arc(0, 0, 11, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.fillStyle = '#000';
-                ctx.fillRect(6, 4, 14, 4);
+                ctx.fillStyle = '#111';
+                ctx.fillRect(4, 3, 14, 4); // Arma
                 ctx.restore();
             }
 
             ctx.restore();
         }
 
+        // --- MINIMAPA RADAR ESQUINA INFERIOR CENTRAL ---
+        function renderMinimap() {
+            const size = 90;
+            const mx = canvas.width / 2 - size / 2;
+            const my = canvas.height - size - 15;
+            const scale = size / (MAP_SIZE * TILE_SIZE);
+
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+            ctx.fillRect(mx - 2, my - 2, size + 4, size + 4);
+            ctx.strokeStyle = '#ffcc00';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(mx - 2, my - 2, size + 4, size + 4);
+
+            for (let y = 0; y < MAP_SIZE; y++) {
+                for (let x = 0; x < MAP_SIZE; x++) {
+                    if (map[y][x] !== 0) {
+                        ctx.fillStyle = '#555';
+                        ctx.fillRect(mx + x * TILE_SIZE * scale, my + y * TILE_SIZE * scale, TILE_SIZE * scale, TILE_SIZE * scale);
+                    }
+                }
+            }
+
+            // Puntos rojos enemigos
+            ctx.fillStyle = '#ff3b3b';
+            for (let e of enemigos) {
+                ctx.fillRect(mx + e.x * scale - 1.5, my + e.y * scale - 1.5, 3, 3);
+            }
+
+            // Punto verde jugador
+            ctx.fillStyle = '#00ffcc';
+            ctx.beginPath();
+            ctx.arc(mx + player.x * scale, my + player.y * scale, 3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
         function loop() {
             update();
-            if (firstPerson) {
+            if (player.firstPerson) {
                 renderFirstPerson();
             } else {
                 renderThirdPerson();
             }
+            renderMinimap();
             requestAnimationFrame(loop);
         }
 
+        // Iniciar Oleada 1
+        generarOleada(oleada);
         loop();
     </script>
 </body>
-  </html>
+</html>
